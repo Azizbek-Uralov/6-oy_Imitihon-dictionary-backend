@@ -17,7 +17,7 @@ export class App {
     );
     app.use(cookieParser())
     app.enableCors({
-      origin: '*',  // productionda o'zagartirish kerak
+      origin: env.FRONTEND_URL,  // productionda o'zagartirish kerak
       credientals: true
     })
     app.listen(env.PORT, () =>
