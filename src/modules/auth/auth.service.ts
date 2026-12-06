@@ -1,70 +1,3 @@
-// import {
-//   Injectable,
-//   NotFoundException,
-//   UnauthorizedException,
-// } from '@nestjs/common';
-// import { PrismaService } from '../../config/prisma/prisma.service';
-// import { JwtService } from '@nestjs/jwt';
-// import { PerimissionCacheService } from './permission-cache.service';
-// import { SignInDto } from './dto/sign-in.dto';
-// import { Crypt } from '../../infrastructure/Crypt';
-
-// @Injectable()
-// export class AuthService {
-//   constructor(
-//     private readonly prisma: PrismaService,
-//     private readonly jwt: JwtService,
-//     private readonly permissionCache: PerimissionCacheService,
-//   ) {}
-
-//   async signIn(dto: SignInDto) {
-//     const user = await this.prisma.user.findUnique({
-//       where: { username: dto.login },
-//     });
-
-//     const isValid = user
-//       ? await Crypt.compare(dto.password, user.password)
-//       : false;
-//     if (!user || !isValid) {
-//       throw new UnauthorizedException("Login yoki parol noto'g'ri.");
-//     }
-
-//     const accessToken = await this.jwt.signAsync({ id: user.id });
-//     const permissions = await this.permissionCache.getUserPermissions(user.id);
-
-//     return { accessToken, permissions };
-//   }
-
-//   async me(userId: number) {
-//     const user = await this.prisma.user.findUnique({
-//       where: { id: userId },
-//       select: {
-//         id: true,
-//         username: true,
-//         firstName: true,
-//         lastName: true,
-//         profileImage: true,
-//         gender: true,
-//         birthDate: true,
-//         phoneNumber: true,
-//         roles: { select: { role: { select: { id: true, title: true } } } },
-//       },
-//     });
-
-//     if (!user) throw new NotFoundException('Foydalanuvchi topilmadi.');
-
-//     const { roles, ...profile } = user;
-//     const permissions = await this.permissionCache.getUserPermissions(userId);
-
-//     return {
-//       ...profile,
-//       roles: roles.map((ur) => ur.role),
-//       permissions,
-//     };
-//   }
-// }
-
-// modules/auth/auth.service.ts
 import { randomUUID } from 'crypto';
 import {
   Inject,
@@ -84,7 +17,7 @@ import { CookieName } from '../../common/enum/cookie-name.enum';
 import { PerimissionCacheService } from './permission-cache.service';
 import { SignInDto } from './dto/sign-in.dto';
 
-const REFRESH_COOKIE_PATH = '/auth';
+const REFRESH_COOKIE_PATH = '/api/v1/auth';
 
 @Injectable()
 export class AuthService {

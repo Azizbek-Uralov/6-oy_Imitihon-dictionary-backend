@@ -8,4 +8,5 @@ export const env = {
   JWT_EXPIRES_IN: String(process.env.JWT_EXPIRES_IN),
   JWT_REFRESH_SECRET: String(process.env.JWT_REFRESH_SECRET),
   JWT_REFRESH_EXPIRES_IN: String(process.env.JWT_REFRESH_EXPIRES_IN),
+  FRONTEND_URL: String(process.env.FRONTEND_URL),
 };

@@ -14,7 +14,7 @@ export class CreateLanguageDto {
     @MaxLength(8)
     @IsString()
     @IsNotEmpty()
-    shortcode: string;
+    shortCode: string;
 
     @IsBoolean()
     @IsNotEmpty()

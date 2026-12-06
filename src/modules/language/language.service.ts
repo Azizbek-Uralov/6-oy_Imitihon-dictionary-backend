@@ -13,13 +13,15 @@ export class LanguageService {
 
   async create(dto: CreateLanguageDto) {
     const data = this.normalize(dto);
-    await this.asserUnique(data);
-    return this.prisma.language.create({data: {
+    await this.assertUnique(data);
+    return this.prisma.language.create({
+      data: {
         title: data.title,
         nativeTitle: data.nativeTitle,
-        shortCode: data.shortcode,
-        isRtl: data.isRtl
-    }});
+        shortCode: data.shortCode,
+        isRtl: data.isRtl,
+      },
+    });
   }
 
   async findAll() {
@@ -36,7 +38,7 @@ export class LanguageService {
     await this.ensureExists(id);
 
     const data = this.normalize(dto);
-    await this.asserUnique(data, id);
+    await this.assertUnique(data, id);
 
     return this.prisma.language.update({ where: { id }, data });
   }
@@ -92,15 +94,13 @@ export class LanguageService {
     if (!language) throw new NotFoundException('Til topilmadi');
   }
 
-  private async asserUnique(
+  private async assertUnique(
     data: { title?: string; nativeTitle?: string; shortCode?: string },
     excludeId?: number,
   ) {
     const conditions: Prisma.LanguageWhereInput[] = [];
     if (data.title) {
-      conditions.push({
-        nativeTitle: { equals: data.title, mode: 'insensitive' },
-      });
+      conditions.push({ title: { equals: data.title, mode: 'insensitive' } });
     }
     if (data.nativeTitle) {
       conditions.push({
@@ -109,7 +109,7 @@ export class LanguageService {
     }
     if (data.shortCode) {
       conditions.push({
-        nativeTitle: { equals: data.shortCode, mode: 'insensitive' },
+        shortCode: { equals: data.shortCode, mode: 'insensitive' },
       });
     }
     if (conditions.length === 0) return;

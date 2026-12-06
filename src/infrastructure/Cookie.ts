@@ -22,6 +22,6 @@ export class Cookie {
   }
 
   static clear(res: Response, name: string, path = '/') {
-    res.clearCookie(name, this.options('path'));
+    res.clearCookie(name, this.options(path));
   }
 }
