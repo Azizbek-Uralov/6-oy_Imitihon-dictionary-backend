@@ -1,26 +1,3 @@
-// import { Body, Controller, Get, HttpCode, Post } from "@nestjs/common";
-// import { AuthService } from "./auth.service";
-// import { SignInDto } from "./dto/sign-in.dto";
-// import { CurrentUser } from "../../common/decorator/current-user.decorator";
-// import * as requestUserInterface from "../../common/interface/request-user.interface";
-
-// @Controller('auth')
-// export class AuthController{
-//     constructor(private readonly service: AuthService){}
-
-//     @Post('signin')
-//     @HttpCode(200)
-//     signIn(@Body() dto: SignInDto){
-//         return this.service.signIn(dto);
-//     }
-
-//     @Get('me')
-//     me(@CurrentUser() user: requestUserInterface.RequestUser){
-//         return this.service.me(user.id)
-//     }
-// }
-
-// modules/auth/auth.controller.ts
 import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { CurrentUser } from '../../common/decorator/current-user.decorator';

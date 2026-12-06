@@ -1,24 +1,32 @@
-import { IsBoolean, IsInt, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import {
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
 
-export class CreatePropertycategoryDto {
-    @IsInt()
-    languageId: number;
+export class CreatePropertyCategoryDto {
+  @IsInt()
+  languageId: number;
 
-    @IsString()
-    @MaxLength(64)
-    @MinLength(1)
-    title: string;
+  @IsString()
+  @MinLength(1)
+  @MaxLength(64)
+  title: string;
 
-    @IsOptional()
-    @IsString()
-    description?: string;
+  @IsOptional()
+  @IsString()
+  description?: string;
 
-    @IsOptional()
-    @IsBoolean()
-    isMutuallyExclusive?: boolean;
+  @IsOptional()
+  @IsBoolean()
+  isMutuallyExclusive?: boolean;
 
-    @IsOptional()
-    @IsInt()
-    @MinLength(1)
-    position?: number;
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  position?: number;
 }

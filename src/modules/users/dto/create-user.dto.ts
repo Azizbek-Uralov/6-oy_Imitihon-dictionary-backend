@@ -1,47 +1,48 @@
-
 import {
-  IsDate,
-  IsNotEmpty,
-  IsPhoneNumber,
+  IsDateString,
+  IsIn,
+  IsOptional,
   IsString,
-  IsStrongPassword,
-  Length,
+  MaxLength,
+  MinLength,
 } from 'class-validator';
+import { GENDERS } from '../../../common/enum/gender';
 import { Gender } from '../../../../generated/prisma/enums';
 
 export class CreateUserDto {
   @IsString()
-  @IsNotEmpty()
-  @Length(3, 64)
-  username!: string;
+  @MinLength(3)
+  @MaxLength(64)
+  username: string;
 
   @IsString()
-  @IsNotEmpty()
-  first_name!: string;
+  @MinLength(1)
+  @MaxLength(32)
+  firstName: string;
 
   @IsString()
-  @IsNotEmpty()
-  lastName!: string;
+  @MinLength(1)
+  @MaxLength(32)
+  lastName: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(256)
+  profileImage?: string;
+
+  @IsIn(GENDERS)
+  gender: Gender;
+
+  @IsDateString()
+  birthDate: string;
 
   @IsString()
-  @IsNotEmpty()
-  profileImage!: string;
+  @MinLength(8)
+  @MaxLength(64)
+  password: string;
 
   @IsString()
-  @IsNotEmpty()
-  gender!: Gender;
-
-  @IsDate()
-  @IsNotEmpty()
-  birthDate!: Date;
-
-  @IsStrongPassword()
-  @IsString()
-  @IsNotEmpty()
-  password!: string;
-
-  @IsPhoneNumber('UZ')
-  @IsString()
-  @IsNotEmpty()
-  phoneNumber!: string;
+  @MinLength(5)
+  @MaxLength(32)
+  phoneNumber: string;
 }
