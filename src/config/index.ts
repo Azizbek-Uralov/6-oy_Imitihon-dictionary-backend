@@ -9,4 +9,8 @@ export const env = {
   JWT_REFRESH_SECRET: String(process.env.JWT_REFRESH_SECRET),
   JWT_REFRESH_EXPIRES_IN: String(process.env.JWT_REFRESH_EXPIRES_IN),
   FRONTEND_URL: String(process.env.FRONTEND_URL),
+  ADMIN: {
+    SUPERADMIN_USERNAME: String(process.env.SUPERADMIN_USERNAME),
+    SUPERADMIN_PASSWORD: String(process.env.SUPERADMIN_PASSWORD)
+  }
 };

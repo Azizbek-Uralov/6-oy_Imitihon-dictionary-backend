@@ -1,0 +1,131 @@
+## 1) Xulosa
+
+Bajarildi: 74 marshrutning barchasida muvaffaqiyat javobi, misol va auditda tekshirilgan xato holatlari hujjatlashtirildi. 14 ta javob modeli qo‘shildi. password javob modellariga kiritilmadi.
+
+## 2) Baseline xatolar (Step 0) va ularning sababi
+
+Baseline npx tsc --noEmit -p tsconfig.json va pnpm build xatosiz yakunlandi. file:line bilan xabar qilinadigan baseline xatolari bo‘lmadi.
+
+## 3) Yangi va o‘zgargan fayllar
+
+| Fayllar | O‘zgarish |
+|---|---|
+| src/common/swagger/examples.ts, src/common/swagger/api-errors.decorator.ts, src/common/swagger/api-route-documentation.decorator.ts, src/common/swagger/message-response.dto.ts, src/common/swagger/paginated-response.dto.ts, src/common/swagger/api-model-response.decorator.ts | Umumiy misollar, xato va javob hujjatlash yordamchilari |
+| src/modules/auth/auth.controller.ts, src/modules/auth/role/role.controller.ts, src/modules/auth/perimission/permission.controller.ts | Marshrut javoblari, xatolari, parametr va autentifikatsiya hujjatlari |
+| src/modules/users/users.controller.ts, src/modules/language/language.controller.ts, src/modules/partofspeach/partofspeach.controller.ts, src/modules/propertycategory/propertycategory.controller.ts, src/modules/properties/properties.controller.ts, src/modules/pronunciationcategory/pronunciationcategory.controller.ts | Marshrut javoblari, xatolari va parametr hujjatlari |
+| src/modules/dictionary/dictionary.controller.ts, src/modules/word/word.controller.ts, src/modules/meaning/meaning.controller.ts, src/modules/example/example.controller.ts, src/modules/pronunciation/pronunciation.controller.ts | Marshrut javoblari, xatolari va parametr hujjatlari |
+| Har moduldagi dto/response.dto.ts | Haqiqiy javob shakllari uchun hujjat modellari |
+
+So‘rov DTOlarida misol yetishmovchiligi topilmadi. PartialType yoki OmitType importlarini almashtirish talab qilinmadi.
+
+Ishchi nusxada src/config/index.ts va src/seed.ts hamda taskdan oldin mavjud bo‘lgan o‘zgarishlar bor. Bu fayllar ushbu ish doirasida o‘zgartirilmadi. Boshqa hujjat controllerlarida git diff --numstat bo‘yicha olib tashlangan qatorlar soni 0.
+
+## 4) Audit skripti va marshrut qamrovi
+
+Skript /tmp/audit_swagger.py da saqlandi. Yakuniy chiqishining qisqa natijasi:
+
+ROUTES_CHECKED=74
+RESPONSE_MODELS_CHECKED=14
+VIOLATIONS=0
+EFFECTIVE_GENERIC_ID_PLACEHOLDERS=0 (ApiRouteDocumentation clears inherited placeholder metadata for each handler)
+ROUTE_COVERAGE: method | full path | success status | response model | error statuses | auth
+
+Qamrov jadvalida Bearer+Cookie — ikki autentifikatsiya dekoratori borligini, yo‘q esa ommaviy marshrut ekanini bildiradi.
+
+| Usul | To‘liq yo‘l | Javob kodi | Javob modeli | Xato kodlari | Autentifikatsiya |
+|---|---|---:|---|---|---|
+| POST | /api/v1/auth/sign-in | 200 | SessionResponseDto | 400, 401 | yo‘q |
+| POST | /api/v1/auth/refresh | 200 | SessionResponseDto | 401 | yo‘q |
+| POST | /api/v1/auth/sign-out | 200 | MessageResponseDto | 401 | yo‘q |
+| GET | /api/v1/auth/me | 200 | UserProfileResponseDto | 401, 404 | yo‘q |
+| POST | /api/v1/users | 201 | UserResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/users | 200 | UserPageResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/users/:id | 200 | UserResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/users/:id | 200 | UserResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/users/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PUT | /api/v1/users/:id/roles | 200 | UserResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/languages | 201 | LanguageResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/languages | 200 | LanguageResponseDto | 401, 403 | Bearer+Cookie |
+| GET | /api/v1/languages/:id | 200 | LanguageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/languages/:id | 200 | LanguageResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/languages/:id | 200 | LanguageDeleteResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/partofspeach | 201 | PartOfSpeechResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/partofspeach | 200 | PartOfSpeechResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/partofspeach/:id | 200 | PartOfSpeechResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/partofspeach/:id | 200 | PartOfSpeechResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| DELETE | /api/v1/partofspeach/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| GET | /api/v1/partofspeach/:id/property-categories | 200 | PartOfSpeechPropertyCategoryResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PUT | /api/v1/partofspeach/:id/property-categories | 200 | PartOfSpeechPropertyCategoryResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/propertycategory | 201 | PropertyCategoryResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/propertycategory | 200 | PropertyCategoryResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/propertycategory/:id | 200 | PropertyCategoryDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/propertycategory/:id | 200 | PropertyCategoryResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/propertycategory/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/properties | 201 | PropertyResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/properties | 200 | PropertyResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/properties/:id | 200 | PropertyDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/properties/:id | 200 | PropertyResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/properties/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/pronunciationcategory | 201 | PronunciationCategoryResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/pronunciationcategory | 200 | PronunciationCategoryResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/pronunciationcategory/:id | 200 | PronunciationCategoryDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/pronunciationcategory/:id | 200 | PronunciationCategoryResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/pronunciationcategory/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/dictionaries | 201 | DictionaryResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/dictionaries | 200 | DictionaryResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/dictionaries/:id | 200 | DictionaryResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/dictionaries/:id | 200 | DictionaryResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| PATCH | /api/v1/dictionaries/:id/recount | 200 | DictionaryResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| DELETE | /api/v1/dictionaries/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/words | 201 | WordResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/words | 200 | WordPageResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/words/:id | 200 | WordDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/words/:id | 200 | WordResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/words/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/meanings | 201 | MeaningResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/meanings | 200 | MeaningResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/meanings/:id | 200 | MeaningDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/meanings/:id | 200 | MeaningResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| DELETE | /api/v1/meanings/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/examples | 201 | ExampleResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/examples | 200 | ExampleResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/examples/:id | 200 | ExampleDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/examples/:id | 200 | ExampleResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| DELETE | /api/v1/examples/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/pronunciations | 201 | PronunciationResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/pronunciations | 200 | PronunciationResponseDto | 400, 401, 403 | Bearer+Cookie |
+| GET | /api/v1/pronunciations/:id | 200 | PronunciationDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/pronunciations/:id | 200 | PronunciationResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/pronunciations/:id | 200 | MessageResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/roles | 201 | RoleResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/roles | 200 | RoleResponseDto | 401, 403 | Bearer+Cookie |
+| GET | /api/v1/roles/:id | 200 | RoleDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/roles/:id | 200 | RoleResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/roles/:id | 200 | undefined | 400, 401, 403, 404 | Bearer+Cookie |
+| PUT | /api/v1/roles/:id/permissions | 200 | RoleDetailResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| POST | /api/v1/permissions | 201 | PermissionResponseDto | 400, 401, 403, 409 | Bearer+Cookie |
+| GET | /api/v1/permissions | 200 | PermissionResponseDto | 401, 403 | Bearer+Cookie |
+| GET | /api/v1/permissions/:id | 200 | PermissionResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+| PATCH | /api/v1/permissions/:id | 200 | PermissionResponseDto | 400, 401, 403, 404, 409 | Bearer+Cookie |
+| DELETE | /api/v1/permissions/:id | 200 | PermissionResponseDto | 400, 401, 403, 404 | Bearer+Cookie |
+
+## 5) Tekshiruv natijalari
+
+- npx tsc --noEmit -p tsconfig.json: xatosiz.
+- pnpm build: muvaffaqiyatli.
+- python3 /tmp/audit_swagger.py: ROUTES_CHECKED=74, VIOLATIONS=0.
+- git diff --numstat va git diff -U0: task doirasidagi controllerlarda olib tashlangan qator yo‘q. Umumiy diffdagi src/seed.ts 42 ta olib tashlash va src/config/index.ts o‘zgarishi taskdan oldingi ishchi nusxa o‘zgarishlari; bu ishda ularga tegilmadi.
+- Test DB URL berilmagan. runtime SKIPPED; ilova ishga tushirilmadi va baza ishlatilmadi. Statuslar hamda misollar statik audit va build orqali tekshirildi.
+
+## 6) Qabul qilingan qarorlar va hujjat-haqiqat farqlari
+
+DELETE /api/v1/roles/:id xizmati undefined qaytargani uchun 200 javob tanasi yo‘q deb hujjatlashtirildi. Til o‘chirish javobidagi servis mesage kalitini aynan saqladi. Auth sign-in va refresh javoblari permissions tanasi hamda Set-Cookie sarlavhalari bilan tasvirlandi.
+
+/docs-json va haqiqiy so‘rovlar DB bilan tekshirilmadi; shuning uchun javob namunalarining ish vaqtidagi mosligi statik tekshiruv darajasida qoldi. Bu yagona bajarilmagan runtime tekshiruvidir.
+
+## 7) Qaytarish buyruqlari
+
+Quyidagi buyruqlar faqat ushbu ishda o‘zgartirilgan hujjat controllerlari va qo‘shilgan yangi Swagger fayllariga qaratilgan:
+
+git restore -- src/modules/auth/auth.controller.ts src/modules/auth/perimission/permission.controller.ts src/modules/auth/role/role.controller.ts src/modules/dictionary/dictionary.controller.ts src/modules/example/example.controller.ts src/modules/language/language.controller.ts src/modules/meaning/meaning.controller.ts src/modules/partofspeach/partofspeach.controller.ts src/modules/pronunciation/pronunciation.controller.ts src/modules/pronunciationcategory/pronunciationcategory.controller.ts src/modules/properties/properties.controller.ts src/modules/propertycategory/propertycategory.controller.ts src/modules/users/users.controller.ts src/modules/word/word.controller.ts
+git clean -f -- src/common/swagger/examples.ts src/common/swagger/message-response.dto.ts src/common/swagger/paginated-response.dto.ts src/common/swagger/api-errors.decorator.ts src/common/swagger/api-route-documentation.decorator.ts src/common/swagger/api-model-response.decorator.ts src/modules/auth/dto/response.dto.ts src/modules/auth/perimission/dto/response.dto.ts src/modules/auth/role/dto/response.dto.ts src/modules/dictionary/dto/response.dto.ts src/modules/example/dto/response.dto.ts src/modules/language/dto/response.dto.ts src/modules/meaning/dto/response.dto.ts src/modules/partofspeach/dto/response.dto.ts src/modules/pronunciation/dto/response.dto.ts src/modules/pronunciationcategory/dto/response.dto.ts src/modules/properties/dto/response.dto.ts src/modules/propertycategory/dto/response.dto.ts src/modules/users/dto/response.dto.ts src/modules/word/dto/response.dto.ts
