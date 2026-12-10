@@ -270,7 +270,7 @@ async function seedAuth(prisma: PrismaService) {
       gender: u.gender,
       birthDate: new Date(u.birthDate),
       phoneNumber: u.phoneNumber,
-      password: await hash(u.password),
+      password: await hash(await u.password),
     };
     const user = await prisma.user.upsert({
       where: { username: u.username },
