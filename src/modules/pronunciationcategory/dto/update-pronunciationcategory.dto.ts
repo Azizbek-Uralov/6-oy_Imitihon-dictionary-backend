@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PartialType } from '@nestjs/swagger';
 import { CreatePronunciationCategoryDto } from './create-pronunciationcategory.dto';
 

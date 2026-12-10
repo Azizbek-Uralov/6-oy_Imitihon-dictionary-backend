@@ -40,7 +40,7 @@ export class UsersService {
     const user = await this.prisma.user.create({
       data: {
         username: dto.username,
-        firstName: dto.first_name,
+        firstName: dto.firstName,
         lastName: dto.lastName,
         phoneNumber: dto.phoneNumber,
         gender: dto.gender,
