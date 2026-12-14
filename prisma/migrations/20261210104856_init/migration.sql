@@ -212,6 +212,9 @@ CREATE UNIQUE INDEX "parts_of_speech_language_id_title_key" ON "parts_of_speech"
 CREATE UNIQUE INDEX "property_categories_language_id_title_key" ON "property_categories"("language_id", "title");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "words_dictionary_id_part_of_speech_id_normalized_value_key" ON "words"("dictionary_id", "part_of_speech_id", "normalized_value");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "pronunciation_categories_language_id_title_key" ON "pronunciation_categories"("language_id", "title");
 
 -- AddForeignKey

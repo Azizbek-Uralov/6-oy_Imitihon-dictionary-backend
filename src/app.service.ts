@@ -18,8 +18,7 @@ export class App {
     );
     app.use(cookieParser())
     app.enableCors({
-      origin: env.FRONTEND_URL,  // productionda o'zagartirish kerak
-      credientals: true
+      origin: env.FRONTEND_URL  // productionda o'zagartirish kerak
     })
     if (env.NODE_ENV !== 'production') {
       const config = new DocumentBuilder()
