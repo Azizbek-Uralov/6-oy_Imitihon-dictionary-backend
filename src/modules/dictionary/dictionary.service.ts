@@ -66,7 +66,7 @@ export class DictionaryService {
     const current = await this.findOne(id);
 
     const title = dto.title !== undefined ? dto.title.trim() : current.title;
-    const sourceLanguageId = dto.sourceLanguageId ?? current.targetLanguageId;
+    const sourceLanguageId = dto.sourceLanguageId ?? current.sourceLanguageId;
     const targetLanguageId = dto.targetLanguageId ?? current.targetLanguageId;
 
     const languagesChanged =

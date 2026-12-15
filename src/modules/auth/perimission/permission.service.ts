@@ -23,7 +23,7 @@ export class PermissionService {
 
   async findAll() {
     return this.prisma.permission.findMany({
-      orderBy: [{ resource: 'asc', action: 'asc' }],
+      orderBy: [{ resource: 'asc' }, { action: 'asc' }],
     });
   }
 

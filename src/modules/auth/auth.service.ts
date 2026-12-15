@@ -68,8 +68,12 @@ export class AuthService {
 
   async signOut(refreshToken: string | undefined, res: Response) {
     if (refreshToken) {
-      const payload = await this.verifyRefresh(refreshToken);
-      await this.cache.del(this.refreshKey(payload.id, payload.jti));
+      try {
+        const payload = await this.verifyRefresh(refreshToken);
+        await this.cache.del(this.refreshKey(payload.id, payload.jti));
+      } catch {
+        // Always clear browser cookies, including expired refresh tokens.
+      }
     }
 
     Cookie.clear(res, CookieName.AccessToken);

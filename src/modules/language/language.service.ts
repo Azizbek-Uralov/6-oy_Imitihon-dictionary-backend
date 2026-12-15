@@ -2,12 +2,14 @@ import {
   BadRequestException,
   ConflictException,
   NotFoundException,
+  Injectable,
 } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateLanguageDto } from './dto/create-language';
 import { Prisma } from '../../../generated/prisma/browser';
 import { UpdateLanguageDto } from './dto/update-language';
 
+@Injectable()
 export class LanguageService {
   constructor(private readonly prisma: PrismaService) {}
 
